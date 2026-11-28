@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PrintDoc — Misleading-error decoder (free demo route)</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:680px;margin:2rem auto;padding:0 1rem;line-height:1.5;color:#1a1a1a}
+h1{font-size:1.4rem} h2{font-size:1.1rem;margin-top:2rem}
+label{display:block;margin:.4rem 0;cursor:pointer}
+button{padding:.6rem 1rem;font-size:1rem;cursor:pointer}
+input[type=text]{width:100%;padding:.4rem;margin:.2rem 0 .6rem;box-sizing:border-box}
+#result,#casefile{margin-top:1.5rem;padding:1rem;border:1px solid #ccc;border-radius:8px;white-space:pre-wrap}
+.muted{color:#555;font-size:.9rem}
+.done{color:#2a7a2a}
+.eliminated{text-decoration:line-through;color:#777}
+</style>
+</head>
+<body>
+<h1>PrintDoc — The printer's error is lying</h1>
+<p class="muted">Free test page, not a product pitch. Built from real cases where the
+printer blamed a cause the owner had already ruled out — a motor-overload
+error that won't name the motor, an AMS blaming tangled filament when nothing
+is tangled, and an error code that survived a full parts swap. Tick what you
+have already checked — the page removes those causes from your list instead
+of repeating them back to you. It cannot clear the printer's error itself;
+it organises the evidence that the error is wrong.</p>
+<p class="muted">Source cases:
+<a href="https://forum.bambulab.com/t/x2d-is-the-least-reliable-bambu-printer-in-our-fleet-list-of-issues/261709">X2D fleet collapse, Oct 29, 2026</a> —
+"Random motor is overloaded errors. … The error message isn't clear regarding
+which motor where so you have to debug it yourself." ·
+<a href="https://forum.bambulab.com/t/ams-feeding-issues/262297">AMS feeding failure, error 0700-8007, Nov 8, 2026</a> ·
+<a href="https://forum.bambulab.com/t/h2d-left-nozzle-diving-into-bed-during-cleaning/262298">H2D nozzle diving into the bed after a full parts swap, Nov 8, 2026</a>.
+Acceptance cases for this route: the wizard must treat the error's named
+causes as eliminated once ticked, route to AMS recognition before any parts
+are ordered, and ask whether a motor-overload error names the motor.</p>
+
+<h2>1. What the error blames — tick what you already checked</h2>
+<p>These are the causes the error messages in the source cases named. Tick any
+you have already checked and ruled out:</p>
+<label><input type="checkbox" class="tried" data-fix="entangled"> Entangled / tangled filament</label>
+<label><input type="checkbox" class="tried" data-fix="stuckspool"> Stuck spool / spool not turning freely</label>
+<label><input type="checkbox" class="tried" data-fix="ptfe"> Disconnected or kinked PTFE tube</label>
+<label><input type="checkbox" class="tried" data-fix="clog"> Clogged nozzle / filament too thin (error 0700-8016)</label>
+<label><input type="checkbox" class="tried" data-fix="motor"> Overloaded motor — and you know <em>which</em> motor</label>
+<label><input type="checkbox" class="tried" data-fix="spoolrim"> Dirty spool rims (AMS retraction tangle)</label>
+<label><input type="checkbox" class="tried" data-fix="parts"> A full parts swap (nozzles, PTFE, sensor, factory reset)</label>
+
+<h2>2. Your remaining checklist</h2>
+<p class="muted">Work through these in order. Checked causes above are struck out —
+never re-suggested.</p>
+<ol id="remaining">
+<li data-fix="entangled"><strong>Is the error physically true?</strong> Look at the filament the error blames. Is it actually tangled, actually stuck, actually in that slot? An AMS that reports filament present in an <em>empty</em> slot is a sensor route, not a jam route — power-cycle and check the slot sensor before touching the filament path.</li>
+<li data-fix="motor"><strong>Motor-overload with no motor named:</strong> which axis or extruder was moving when the error fired? Note it before ordering anything — the error will not tell you, and a part ordered for the wrong motor is wasted money.</li>
+<li data-fix="clog"><strong>Version vs last good print:</strong> did a Bambu Studio or firmware update land between the last good print and this one? One X2D owner found an update made ironing worse and calibration made prints worse. If yes, that is the first suspect, not the hardware.</li>
+<li data-fix="ptfe"><strong>AMS recognition, before any parts:</strong> reseat the AMS cable, check the AMS is actually detected in Bambu Studio, then test the external spool. If the printer no longer recognises the AMS, the error is a connection problem — no nozzle or sensor swap fixes that.</li>
+<li data-fix="stuckspool"><strong>Silent failure check:</strong> mark the filament with a pen and watch it during a purge. The P1S has no filament-movement sensor, so it can air-print with no error code at all and behave as if nothing is wrong. If the mark does not move, the fault is in the print path, not the nozzle you already replaced.</li>
+<li data-fix="spoolrim"><strong>Retraction-specific tangle:</strong> does the bunching happen on retraction specifically, and which slot does the wrapped spool sit in? Spool-rim cleaning is already ticked off above if you tried it — do not do it again.</li>
+<li data-fix="parts"><strong>Calibration cannot complete?</strong> If the printer cannot get through initial calibration after a factory reset (the Nov 8 H2D case), stop suggesting parts. That signal routes straight to the ticket case file below.</li>
+</ol>
+<p id="alldone" class="done" hidden>✓ You have checked everything on this list. That is useful feedback by itself — it means this route needs a new check, not the same list again.</p>
+
+<h2>3. Your error-code log</h2>
+<p class="muted">Record the exact code. A recurring code after new parts means the code is
+the problem, not the parts. Codes seen in the Nov 7–8 cases:
+0700-8007, 0700-8016, -3030, [07FF-C003], 0700-8004, 0700-8006.</p>
+<label>Error code(s): <input type="text" id="codes" placeholder="e.g. 0700-8007"></label>
+<label>Printer model: <input type="text" id="model" placeholder="e.g. P1S, X2D, H2D"></label>
+<label>Hours on the machine: <input type="text" id="hours" placeholder="e.g. ~1,100"></label>
+<label>Firmware / Bambu Studio version: <input type="text" id="versions" placeholder="e.g. Studio 2.8.2.61"></label>
+<label>What happened, in one or two sentences: <input type="text" id="symptoms" placeholder="e.g. AMS slot 4 clicked at 70% of an 11-hour print, then error 0700-8007"></label>
+
+<h2>4. Ticket case file — copy, paste, keep your own copy</h2>
+<p class="muted">Bambu's support loop is itself a complaint in the source cases — AI chat,
+no ticket confirmation email, no status visibility. This file cannot force a
+human reply. It gives you a paste-ready record with everything you tried, so
+nothing gets re-suggested, and a copy you keep as your own confirmation trail.</p>
+<button id="build" type="button">Build my case file</button>
+<div id="casefile" hidden></div>
+
+<h2>5. Did this help?</h2>
+<p>This is the test the idea lives or dies on: did this page surface a check
+you had <em>not</em> already tried, or match what eventually fixed it? If every
+item above is already tried, the honest verdict is that this route adds
+nothing yet — and it should be cut or rebuilt, not sold.</p>
+<p class="muted">Limits, stated plainly: this page cannot clear the printer's error, cannot
+tell you which board or sensor failed, and cannot make Bambu support answer.
+If the failure is a hardware-defect class (spring clip with no replacements
+available, strain relief, PTFE path), the honest answer is warranty — and
+this route can only document that and hand you the case file.</p>
+
+<script>
+const tried = document.querySelectorAll('.tried');
+const remaining = document.getElementById('remaining');
+const alldone = document.getElementById('alldone');
+function update(){
+  let left = 0;
+  document.querySelectorAll('#remaining li').forEach(li => {
+    const fix = li.dataset.fix;
+    const box = document.querySelector('.tried[data-fix="'+fix+'"]');
+    const done = box && box.checked;
+    li.classList.toggle('eliminated', !!done);
+    if(!done) left++;
+  });
+  alldone.hidden = left !== 0;
+}
+tried.forEach(box => box.addEventListener('change', update));
+update();
+
+document.getElementById('build').addEventListener('click', () => {
+  const val = id => document.getElementById(id).value.trim();
+  const checked = [...document.querySelectorAll('.tried:checked')].map(b => b.parentElement.textContent.trim());
+  const unchecked = [...document.querySelectorAll('#remaining li:not(.eliminated)')].map(li => li.textContent.trim());
+  const out = [
+    'PrintDoc ticket case file',
+    'Printer: ' + (val('model') || '(not given)'),
+    'Hours on machine: ' + (val('hours') || '(not given)'),
+    'Firmware / Studio: ' + (val('versions') || '(not given)'),
+    'Error code(s): ' + (val('codes') || '(not given)'),
+    'Symptoms: ' + (val('symptoms') || '(not given)'),
+    '',
+    'Already tried / ruled out:',
+    checked.length ? checked.map(c => '- ' + c).join('\n') : '- (none ticked)',
+    '',
+    'Still to check (from the wizard):',
+    unchecked.length ? unchecked.map(c => '- ' + c).join('\n') : '- (everything on the list checked)',
+    '',
+    'Note: this case file was built from the checks above. Please confirm receipt of this ticket and advise next steps.'
+  ].join('\n');
+  const el = document.getElementById('casefile');
+  el.textContent = out;
+  el.hidden = false;
+});
+</script>
+</body>
+</html>

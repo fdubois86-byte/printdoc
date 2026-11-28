@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PrintDoc — Layer shift at a fixed height (free demo route)</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:680px;margin:2rem auto;padding:0 1rem;line-height:1.5;color:#1a1a1a}
+h1{font-size:1.4rem} h2{font-size:1.1rem;margin-top:2rem}
+label{display:block;margin:.4rem 0;cursor:pointer}
+button{padding:.6rem 1rem;font-size:1rem;cursor:pointer}
+#result{margin-top:1.5rem;padding:1rem;border:1px solid #ccc;border-radius:8px}
+.muted{color:#555;font-size:.9rem}
+.done{color:#2a7a2a}
+</style>
+</head>
+<body>
+<h1>PrintDoc — Bambu layer shift at a fixed height</h1>
+<p class="muted">Free test page, not a product pitch. Built from one real case: a
+P2S owner whose prints shift on the X axis at the same height — about
+93&nbsp;mm — on every file, every filament, on default settings, even after
+re-tensioning the belts, lubricating, and re-tightening everything
+(<a href="https://forum.bambulab.com/t/persistent-p2s-x-axis-layer-shift/262832">Bambu forum thread, Nov 16, 2026</a>).
+Update: another owner in the same thread fixed the same ~93&nbsp;mm shift —
+the right-side vents were blowing directly on the part between 90 and
+100&nbsp;mm; printed deflectors for both vents and the air filter at 70%
+fixed it. This page now checks airflow as well as motion.
+Tick what you have already tried — the page removes those from your list
+instead of repeating them back to you. It does not invent setting values:
+check the named thing, then test one change at a time.</p>
+
+<h2>1. What you already tried</h2>
+<p>These are the fixes the Nov 16 poster had already tried, with no improvement.
+Tick any you have tried too:</p>
+<label><input type="checkbox" class="tried" data-fix="belts"> Re-tensioned the belts</label>
+<label><input type="checkbox" class="tried" data-fix="lube"> Lubricated the rods / lead screws</label>
+<label><input type="checkbox" class="tried" data-fix="tighten"> Re-tightened screws and pulleys</label>
+<label><input type="checkbox" class="tried" data-fix="filament"> A different filament (the poster saw the shift on every filament)</label>
+<label><input type="checkbox" class="tried" data-fix="file"> A different file / model (the poster saw the shift on every file)</label>
+
+<h2>2. Your remaining checklist</h2>
+<p class="muted">Work through these in order. The first two decide whether this
+route even applies to your printer — if they point elsewhere, that is an
+answer, not a failure.</p>
+<ol id="remaining">
+<li><strong>Repeatability first:</strong> measure the shift height on your last two failed prints. Same height (within a few millimetres) on both, on prints over 90&nbsp;mm tall? If yes, this route applies. If the height jumps around from print to print, it is a different problem — random-height shifts point at the slicer or the filament, not the motion system.</li>
+<li><strong>Tall-test control:</strong> print one tall test object — a simple tall tower or vase — and note where the shift lands. Same height as your failed prints means something height-linked — motion or airflow: keep going down this list. Different height, or no shift at all, means the tall test just ruled this route out.</li>
+<li><strong>Airflow at the shift height:</strong> check whether the part-cooling or air-filter vents blow directly on the part at the shift height. One owner fixed a ~93&nbsp;mm shift by printing deflectors for both right-side vents and turning the air filter down to 70% while printing. If the shift height lines up with a vent, try that before touching the motion system — it is a cheaper test than taking the printer apart.</li>
+<li data-fix="belts"><strong>Belt path, inspected — not just tensioned:</strong> check the X belt itself for a worn or damaged tooth and watch the pulleys for wobble while the toolhead moves. Tension alone does not rule out a worn belt, and a damaged tooth slips at the same point in travel every time.</li>
+<li data-fix="lube"><strong>Lead-screw nut play:</strong> with the printer off, check for play in the Z lead-screw nut — push the bed gently and feel for movement. A separate Nov 15 case found 1–2&nbsp;mm of nut play at 500 hours; play that grows with height reads as a shift at a fixed height.</li>
+<li data-fix="tighten"><strong>Pulley set screw:</strong> check the X motor pulley set screw specifically. A loose set screw slips at the same point in travel and looks exactly like a fixed-height shift — and re-tightening everything else does not catch it if this one screw was missed.</li>
+<li data-fix="filament"><strong>Same height across materials:</strong> run the tall test on a second, different filament. If the shift lands at the same height on both, it is motion, not filament — the filament is ruled out, not just swapped.</li>
+<li data-fix="file"><strong>Same height across files:</strong> run the tall test on a different model. If the shift lands at the same height, it is the printer, not the file — the file is ruled out, not just swapped.</li>
+<li><strong>Case file for support:</strong> if you open a ticket, bring the height, the tall-test result, and the ticked list above. "Shift at ~93&nbsp;mm on every file, survives belt tension, lube, and re-tightening" is a case with evidence — it gets a different answer than "my prints shift."</li>
+</ol>
+<p id="alldone" class="done" hidden>✓ You have tried everything on this list. That is useful feedback by itself — it means this route needs a new check, not the same list again.</p>
+
+<h2>3. Did this help?</h2>
+<p>This is the test the idea lives or dies on: did this page surface a check
+you had <em>not</em> already tried, or match what eventually fixed it?
+If every item above is already tried, the honest verdict is that this
+route adds nothing yet — and it should be cut or rebuilt, not sold.</p>
+<p class="muted">Source case: Nov 16 P2S fixed-height thread above. A different
+shape — layers shifting on one nozzle only — is a separate route:
+<a href="https://forum.bambulab.com/t/y-axis-layer-random-shifting-using-left-nozzle-of-h2c/263219">left-nozzle-only Y shift on an H2C</a>.
+If your print already failed, resuming it from the failed layer is a
+separate free tool, LayerRescue — this page diagnoses the shift, it does
+not resume the print. No accounts, no tracking, no payment — this is one
+static page.</p>
+<script>
+const boxes = document.querySelectorAll('.tried');
+const list = document.getElementById('remaining');
+const alldone = document.getElementById('alldone');
+function update(){
+  let hidden = 0, total = 0;
+  list.querySelectorAll('li[data-fix]').forEach(li => {
+    total++;
+    const tried = [...boxes].some(b => b.checked && b.dataset.fix === li.dataset.fix);
+    li.hidden = tried; if (tried) hidden++;
+  });
+  alldone.hidden = hidden !== total;
+}
+boxes.forEach(b => b.addEventListener('change', update));
+</script>
+</body>
+</html>

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PrintDoc — External spool "unmapped" test (free demo route)</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:680px;margin:2rem auto;padding:0 1rem;line-height:1.5;color:#1a1a1a}
+h1{font-size:1.4rem} h2{font-size:1.1rem;margin-top:2rem}
+label{display:block;margin:.4rem 0;cursor:pointer}
+button{padding:.6rem 1rem;font-size:1rem;cursor:pointer}
+#result{margin-top:1.5rem;padding:1rem;border:1px solid #ccc;border-radius:8px}
+.muted{color:#555;font-size:.9rem}
+.done{color:#2a7a2a}
+.warn{border-left:4px solid #b3541e;padding:.5rem .75rem;background:#fdf3ec}
+</style>
+</head>
+<body>
+<h1>PrintDoc — External spool shows "unmapped"</h1>
+<p class="muted">Free test page, not a product pitch. Built from one real case: an
+external-spool TPU that shows as "unmapped" in Bambu Studio
+(<a href="https://forum.bambulab.com/t/ext-filament-is-unmapped/261561">Bambu forum thread 261561, Nov 4, 2026</a>).
+Tick what you have already tried — the page removes those from your list
+instead of repeating them back to you.</p>
+
+<p><strong>What "mapping" means, in one sentence:</strong> mapping is telling
+Bambu Studio which filament (type and colour) is physically on the external
+spool, so the slicer knows what it is printing with.</p>
+
+<p class="warn"><strong>Ask this first, before any sync fix:</strong> map the spool on the
+filament sync screen, close the screen, then re-open it. Does it still show
+mapped — or has it reverted to "unmapped"? If it reverts, the mapping is not
+sticking, and re-doing the same sync step will not fix it. That is the
+failure shape in the Nov 4 case, and it is different from a spool that was
+never mapped at all.</p>
+
+<h2>1. What you already tried</h2>
+<p>These are the steps from the Nov 4 case. Tick any you have tried too:</p>
+<label><input type="checkbox" class="tried" data-fix="multidevice"> Turning on Multi Device management in Settings / Preferences, then mapping manually (support's workaround — changed nothing for the Nov 4 poster)</label>
+<label><input type="checkbox" class="tried" data-fix="resync"> Re-mapping the spool on the filament sync screen (it appeared to work, then reverted to unmapped when the screen was re-opened)</label>
+<label><input type="checkbox" class="tried" data-fix="calibrate"> Calibrating the filament when loading it</label>
+
+<h2>2. Your remaining checklist</h2>
+<p class="muted">These are the next investigations to work through in order — not
+guaranteed fixes, and not ranked by a tested model yet. That ranking is
+exactly what this test is meant to learn. Change one thing at a time.</p>
+<ol id="remaining">
+<li data-fix="multidevice"><strong>Confirm the revert, don't assume it:</strong> map the spool, close the sync screen, re-open it. Note whether it reverts every time, or only sometimes. A mapping that never sticks points at a state/profile problem, not at the sync button.</li>
+<li data-fix="resync"><strong>Check what calibration created:</strong> the Nov 4 poster found that every time he loaded a filament and calibrated it, calibration made a new profile that could not be selected for the external spool (his own finding, quoted in the thread — the excerpt ends mid-sentence). Look in Bambu Studio at which profile the external spool is offering, and whether the calibrated profile is even in that list.</li>
+<li data-fix="calibrate"><strong>Try mapping without a fresh calibration:</strong> load the spool and map it to the stock generic profile for that filament type (e.g. Generic TPU) without calibrating first, then check whether the mapping sticks on re-open. If it sticks, the calibrated profile is the suspect — not the spool, the printer, or the sync screen.</li>
+<li data-fix="calibrate"><strong>Control test — same filament, AMS slot:</strong> if you have an AMS, load the same spool in an AMS slot and map it there. If it maps and sticks in the AMS but not on the external spool, the problem is specific to the external-spool path. If it fails in both, it is about the filament profile, not the external spool.</li>
+<li data-fix="resync"><strong>Note the filament type and Studio version:</strong> the reported case is TPU on the external spool. Record the filament type, the Bambu Studio version, and whether the spool was mapped fine before (and what changed since — a Studio update, a calibration, a new spool). "Worked before" is the regression clue this wizard is built on.</li>
+</ol>
+<p id="alldone" class="done" hidden>✓ You have tried everything on this list. That is useful feedback by itself — it means this route needs a new check, not the same list again.</p>
+
+<h2>3. Did this help?</h2>
+<p>This is the test the idea lives or dies on: did this page surface a check
+you had <em>not</em> already tried, or match what eventually fixed it?
+The single most useful answer is the first one — does the mapping revert
+when you re-open the sync screen? If every item above is already tried,
+the honest verdict is that this route adds nothing yet — and it should be
+cut or rebuilt, not sold.</p>
+<p class="muted">Source case: hotdog, Nov 4, 2026, Bambu forum thread 261561 — "I tried
+turning on multi device support but it hasn't changed anything for me. I
+honestly don't even know what this filament mapping thing even means."
+No accounts, no tracking, no payment — this is one static page, in the
+same pattern as the stringing test route.</p>
+<script>
+const boxes = document.querySelectorAll('.tried');
+const list = document.getElementById('remaining');
+const alldone = document.getElementById('alldone');
+function update(){
+  let hidden = 0, total = 0;
+  list.querySelectorAll('li').forEach(li => {
+    total++;
+    const tried = [...boxes].some(b => b.checked && b.dataset.fix === li.dataset.fix);
+    li.hidden = tried; if (tried) hidden++;
+  });
+  alldone.hidden = hidden !== total;
+}
+boxes.forEach(b => b.addEventListener('change', update));
+</script>
+</body>
+</html>

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PrintDoc — Stringing test (free demo route)</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:680px;margin:2rem auto;padding:0 1rem;line-height:1.5;color:#1a1a1a}
+h1{font-size:1.4rem} h2{font-size:1.1rem;margin-top:2rem}
+label{display:block;margin:.4rem 0;cursor:pointer}
+button{padding:.6rem 1rem;font-size:1rem;cursor:pointer}
+#result{margin-top:1.5rem;padding:1rem;border:1px solid #ccc;border-radius:8px}
+.muted{color:#555;font-size:.9rem}
+.done{color:#2a7a2a}
+</style>
+</head>
+<body>
+<h1>PrintDoc — Bambu stringing troubleshooter</h1>
+<p class="muted">Free test page, not a product pitch. Built from one real case: fine,
+spiderweb-like stringing on a Bambu A1 with AMS Lite
+(<a href="https://forum.bambulab.com/t/a1-concentrated-wisping-stringing-that-i-cant-get-rid-of-dirving-me-nuts/261349">Bambu forum thread, Oct 21, 2026</a>).
+Tick what you have already tried — the page removes those from your list
+instead of repeating them back to you. It does not invent setting values:
+check the named Bambu Studio setting, then test one change at a time.</p>
+
+<h2>1. What you already tried</h2>
+<p>These are the fixes the Oct 21 poster had already tried, with no improvement.
+Tick any you have tried too:</p>
+<label><input type="checkbox" class="tried" data-fix="filament"> A second filament brand</label>
+<label><input type="checkbox" class="tried" data-fix="dry"> Drying the filament (the poster dried for 8 hours)</label>
+<label><input type="checkbox" class="tried" data-fix="temp"> Lowering nozzle temperature (poster: 220&nbsp;→&nbsp;205&nbsp;°C)</label>
+<label><input type="checkbox" class="tried" data-fix="retract"> Higher retraction</label>
+<label><input type="checkbox" class="tried" data-fix="wipe"> Wipe while retracting</label>
+<label><input type="checkbox" class="tried" data-fix="walls"> Avoid crossing walls</label>
+<label><input type="checkbox" class="tried" data-fix="profile"> A fresh stock Bambu Studio profile (poster: 2.8.2.61)</label>
+<label><input type="checkbox" class="tried" data-fix="nozzle"> A different nozzle size</label>
+
+<h2>2. Your remaining checklist</h2>
+<p class="muted">These are the next investigations to work through in order — not
+guaranteed fixes, and not ranked by a tested model yet. That ranking is
+exactly what this test is meant to learn.</p>
+<ol id="remaining">
+<li data-fix="filament"><strong>Filament moisture, re-checked:</strong> even after drying, check how the spool has been stored since, and whether the AMS / spool holder is showing high humidity. A dry spool that re-absorbs moisture behaves the same as a wet one.</li>
+<li data-fix="dry"><strong>Filament path friction:</strong> check the PTFE tube run and AMS feed for drag or a partial kink — inconsistent feeding can look like stringing.</li>
+<li data-fix="temp"><strong>Temperature tower, not a single step:</strong> print a small temperature tower for this exact spool instead of guessing one lower temperature.</li>
+<li data-fix="retract"><strong>Retraction + travel, together:</strong> in Bambu Studio, check retraction length/speed alongside travel speed and Z-hop — changing retraction alone may not be the lever.</li>
+<li data-fix="wipe"><strong>Seam / wipe settings:</strong> check seam position and wipe settings on a small test print, rather than on the full model.</li>
+<li data-fix="walls"><strong>Travel moves:</strong> watch one layer: are the wisps forming on long travels, on short hops, or only where the nozzle pauses? Note which — it changes which setting matters.</li>
+<li data-fix="profile"><strong>One-variable test print:</strong> print the same small stringing test model after each single change, and keep the others fixed. If two things change at once, you cannot tell which one worked.</li>
+<li data-fix="nozzle"><strong>Nozzle condition:</strong> check for partial clog or wear on the nozzle actually fitted, not just its size — a worn nozzle strings differently from a new one of the same size.</li>
+</ol>
+<p id="alldone" class="done" hidden>✓ You have tried everything on this list. That is useful feedback by itself — it means this route needs a new check, not the same list again.</p>
+
+<h2>3. Did this help?</h2>
+<p>This is the test the idea lives or dies on: did this page surface a check
+you had <em>not</em> already tried, or match what eventually fixed it?
+If every item above is already tried, the honest verdict is that this
+route adds nothing yet — and it should be cut or rebuilt, not sold.</p>
+<p class="muted">Source cases: Oct 21 stringing thread above; Oct 9 vertical lines and
+Oct 19 support-fusion threads are separate routes, not covered here.
+No accounts, no tracking, no payment — this is one static page.</p>
+<script>
+const boxes = document.querySelectorAll('.tried');
+const list = document.getElementById('remaining');
+const alldone = document.getElementById('alldone');
+function update(){
+  let hidden = 0, total = 0;
+  list.querySelectorAll('li').forEach(li => {
+    total++;
+    const tried = [...boxes].some(b => b.checked && b.dataset.fix === li.dataset.fix);
+    li.hidden = tried; if (tried) hidden++;
+  });
+  alldone.hidden = hidden !== total;
+}
+boxes.forEach(b => b.addEventListener('change', update));
+</script>
+</body>
+</html>
