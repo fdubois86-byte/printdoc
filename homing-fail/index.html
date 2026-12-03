@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Nozzle gouging the build plate after a Z-homing fail, while the printer blames first-layer issues. Stop-and-protect steps and the calibration reset that fixed the source case.">
+<title>Bambu nozzle gouging the bed after a homing fail | PrintDoc</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:680px;margin:2rem auto;padding:0 1rem;line-height:1.5;color:#1a1a1a}
+h1{font-size:1.4rem} h2{font-size:1.1rem;margin-top:2rem}
+label{display:block;margin:.4rem 0;cursor:pointer}
+button{padding:.6rem 1rem;font-size:1rem;cursor:pointer}
+input[type=text]{width:100%;padding:.4rem;margin:.2rem 0 .6rem;box-sizing:border-box}
+#result,#casefile{margin-top:1.5rem;padding:1rem;border:1px solid #ccc;border-radius:8px;white-space:pre-wrap}
+.muted{color:#555;font-size:.9rem}
+.done{color:#2a7a2a}
+.eliminated{text-decoration:line-through;color:#777}
+.stop{border:1px solid #b00020;border-radius:8px;padding:1rem;background:#fff5f5}
+</style>
+</head>
+<body>
+<h1>PrintDoc — The nozzle is gouging the bed</h1>
+<p class="muted">Free test page, not a product pitch. Built from a real case where the
+printer stopped with "micro lidar detected some first layer issues" — while
+the nozzle had been gouging the build plate. The owner traced it to a
+Z-homing fail that left the printer with the wrong idea of where the bed
+surface is, and fixed it by rerunning the bed-levelling calibration on its
+own. This page starts with the question that matters — did it stop with a
+homing fail? — then walks the stop-and-protect steps in order. Tick what you
+have already done; the page removes those steps instead of repeating them.</p>
+
+<div class="stop">
+<strong>Still gouging right now?</strong> Stop the print first. Every extra
+pass digs the plate deeper and can damage the nozzle. Do not let the print
+job's auto bed levelling try to fix this mid-print — in the source case it
+was not enough to reset the height.
+</div>
+
+<p class="muted">Source case:
+<a href="http://forum.bambulab.com/t/x1c-scraping-build-plate/263676">X1C scraping build plate, Dec 1, 2026</a> —
+"came back later to find it stopped with 'micro lidar detected some first
+layer issues' - but in reality it must have been there gouging the print bed
+like crazy." Dec 2 resolution from the same owner: "it seems it had somehow
+lost track of the 'real' height of the bed, and auto bed levelling on a
+print job wasn't enough to reset it, but rerunning the bed levelling
+calibration only/first seems to have resolved it."
+Related route: <a href="../misleading-error/">misleading printer errors</a> —
+this page is the bed-gouging case of that pattern.
+Acceptance cases for this route: the wizard must ask about the homing fail
+before any first-layer tuning, put stop-and-protect before calibration, and
+decode the first-layer message honestly — the micro LiDAR reports on the
+first layer, it does not set the bed height (the piezo sensors do).</p>
+
+<h2>1. Did it stop with a homing fail? — tick what you have already done</h2>
+<p>Start with the sequence: a Z-homing fail <em>before</em> the gouging or the
+first-layer message points at a lost height reference, not a first-layer
+tuning problem. Tick anything below you have already done:</p>
+<label><input type="checkbox" class="tried" data-fix="stop"> Stopped the print / powered down before more gouging</label>
+<label><input type="checkbox" class="tried" data-fix="inspect"> Inspected the plate and nozzle for damage</label>
+<label><input type="checkbox" class="tried" data-fix="sequence"> Confirmed the sequence — a Z-homing fail happened before the gouging / first-layer message</label>
+<label><input type="checkbox" class="tried" data-fix="calibrate"> Reran the bed-levelling calibration on its own (not auto-levelling inside a print job)</label>
+<label><input type="checkbox" class="tried" data-fix="testprint"> Ran a small first-layer test print after calibrating and watched it closely</label>
+<label><input type="checkbox" class="tried" data-fix="homingrepeat"> Homed Z again and it completed cleanly, no repeat fail</label>
+
+<h2>2. Your remaining checklist</h2>
+<p class="muted">Work through these in order. Steps ticked above are struck out —
+never re-suggested.</p>
+<ol id="remaining">
+<li data-fix="stop"><strong>Stop-and-protect:</strong> if the printer is still scraping, stop the print now and raise the toolhead clear of the plate. Do not start another print "to see if it happens again" — each pass can deepen the gouge and damage the nozzle tip.</li>
+<li data-fix="inspect"><strong>Inspect before you calibrate:</strong> look at the plate under good light. Shallow scratches in the coating are cosmetic; gouges cut through to metal mean the plate is done — that is a replacement/warranty conversation, and the case file below is your record. Check the nozzle tip for damage or a bent/deformed tip before trusting any test print.</li>
+<li data-fix="sequence"><strong>Decode the message:</strong> "micro lidar detected some first layer issues" after a Z-homing fail does not mean your first-layer settings drifted. The micro LiDAR reports on the first layer; it does not set the bed height — the piezo sensors do. After a homing fail, read that message as "the height reference is suspect" and check Z height first, not flow, temperature, or Z-offset tuning.</li>
+<li data-fix="calibrate"><strong>Rerun bed-levelling calibration alone:</strong> run the standalone bed-levelling calibration from the printer's calibration menu — by itself, not as part of starting a print. In the source case, auto bed levelling inside a print job was not enough to reset the lost height; the standalone calibration was. This is the fix the source owner reported on Dec 2.</li>
+<li data-fix="testprint"><strong>Re-mesh test:</strong> run a small first-layer test print and watch the whole first layer. You are checking two things: no scraping or dragging sounds, and an even first layer across the plate. If it scrapes again, stop immediately — do not let it finish "to see."</li>
+<li data-fix="homingrepeat"><strong>If homing fails again:</strong> stop here. A repeat Z-homing fail after the standalone calibration means the height reference is not holding. Do not keep printing into the bed. That pattern routes to the ticket case file below — repeated homing fails plus plate damage is a support/warranty record, not a settings problem.</li>
+</ol>
+<p id="alldone" class="done" hidden>✓ You have done everything on this list. If the gouging is fixed, that is the report-back this route needs. If it is not, that is useful too — it means this route needs a new check, not the same list again.</p>
+
+<h2>3. Your gouging log</h2>
+<p class="muted">Record the sequence while it is fresh. "Homing fail, then gouging,
+then a first-layer message" is the detail support will ask for — and the
+detail that separates this fault from ordinary first-layer trouble.</p>
+<label>Printer model: <input type="text" id="model" placeholder="e.g. X1C, H2S, P1S"></label>
+<label>Hours on the machine: <input type="text" id="hours" placeholder="e.g. ~1,500"></label>
+<label>Exact message shown: <input type="text" id="message" placeholder="e.g. micro lidar detected some first layer issues"></label>
+<label>Did a Z-homing fail happen first? <input type="text" id="homing" placeholder="e.g. yes — homing failed, then the print started scraping"></label>
+<label>Plate damage: <input type="text" id="damage" placeholder="e.g. scratches in coating / gouged to metal, photo taken"></label>
+<label>Standalone calibration result: <input type="text" id="calresult" placeholder="e.g. reran bed-levelling calibration alone; test print clean"></label>
+
+<h2>4. Ticket case file — copy, paste, keep your own copy</h2>
+<p class="muted">If the plate is gouged to metal or homing keeps failing, this
+becomes a support/warranty record. The file below gives you a paste-ready
+summary with the sequence, the damage, and everything you already tried, so
+nothing gets re-suggested back to you. Keep your own copy as your
+confirmation trail.</p>
+<button id="build" type="button">Build my case file</button>
+<div id="casefile" hidden></div>
+
+<h2>5. Did this help?</h2>
+<p>This is the test the idea lives or dies on: did the standalone
+bed-levelling calibration stop the gouging, or did this page surface a step
+you had <em>not</em> already tried? A report-back either way — fixed, or
+still gouging after calibration — is the signal that decides whether this
+route earns its place.</p>
+<p class="muted">Limits, stated plainly: this page cannot repair a gouged plate,
+cannot prove which sensor or board lost the height reference, and cannot
+make Bambu support answer. The calibration reset is the fix reported in the
+source case, not a guarantee for every gouging fault. If the plate is cut
+to metal or homing fails repeatedly, the honest answer is warranty — and
+this route can only document that and hand you the case file.</p>
+
+<script>
+const tried = document.querySelectorAll('.tried');
+const remaining = document.getElementById('remaining');
+const alldone = document.getElementById('alldone');
+function update(){
+  let left = 0;
+  document.querySelectorAll('#remaining li').forEach(li => {
+    const fix = li.dataset.fix;
+    const box = document.querySelector('.tried[data-fix="'+fix+'"]');
+    const done = box && box.checked;
+    li.classList.toggle('eliminated', !!done);
+    if(!done) left++;
+  });
+  alldone.hidden = left !== 0;
+}
+tried.forEach(box => box.addEventListener('change', update));
+update();
+
+document.getElementById('build').addEventListener('click', () => {
+  const val = id => document.getElementById(id).value.trim();
+  const checked = [...document.querySelectorAll('.tried:checked')].map(b => b.parentElement.textContent.trim());
+  const unchecked = [...document.querySelectorAll('#remaining li:not(.eliminated)')].map(li => li.textContent.trim());
+  const out = [
+    'PrintDoc ticket case file — bed gouging after homing fail',
+    'Printer: ' + (val('model') || '(not given)'),
+    'Hours on machine: ' + (val('hours') || '(not given)'),
+    'Message shown: ' + (val('message') || '(not given)'),
+    'Z-homing fail before gouging: ' + (val('homing') || '(not given)'),
+    'Plate damage: ' + (val('damage') || '(not given)'),
+    'Standalone bed-levelling calibration result: ' + (val('calresult') || '(not given)'),
+    '',
+    'Already done:',
+    checked.length ? checked.map(c => '- ' + c).join('\n') : '- (none ticked)',
+    '',
+    'Still to check (from the wizard):',
+    unchecked.length ? unchecked.map(c => '- ' + c).join('\n') : '- (everything on the list done)',
+    '',
+    'Note: this case file was built from the checks above. Please confirm receipt of this ticket and advise next steps.'
+  ].join('\n');
+  const el = document.getElementById('casefile');
+  el.textContent = out;
+  el.hidden = false;
+});
+</script>
+</body>
+</html>

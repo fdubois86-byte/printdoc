@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Filament Track Switch false stuck and feed-resistance errors: control tests that separate a lying sensor from a real jam, with fixes you've already tried removed.">
+<title>Bambu Filament Track Switch errors — false stuck, feed resistance, first-gen AMS | PrintDoc</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:680px;margin:2rem auto;padding:0 1rem;line-height:1.5;color:#1a1a1a}
+h1{font-size:1.4rem} h2{font-size:1.1rem;margin-top:2rem}
+label{display:block;margin:.4rem 0;cursor:pointer}
+button{padding:.6rem 1rem;font-size:1rem;cursor:pointer}
+input[type=text]{width:100%;padding:.4rem;margin:.2rem 0 .6rem;box-sizing:border-box}
+#result,#casefile{margin-top:1.5rem;padding:1rem;border:1px solid #ccc;border-radius:8px;white-space:pre-wrap}
+.muted{color:#555;font-size:.9rem}
+.done{color:#2a7a2a}
+.eliminated{text-decoration:line-through;color:#777}
+</style>
+</head>
+<body>
+<h1>PrintDoc — Filament Track Switch errors</h1>
+<p class="muted">Free test page, not a product pitch. Built from real cases where the
+Filament Track Switch (FTS) reported stuck filament, a missing or damaged
+switch, or high feed resistance — and the print then ran fine on Resume.
+Tick what you have already checked — the page removes those causes from your
+list instead of repeating them back to you. It cannot fix the switch; it
+separates a lying error from a real jam, in order, with control tests.</p>
+<p class="muted">Source cases:
+<a href="https://forum.bambulab.com/t/h2c-and-filament-track-switch-issues/263523">H2C + FTS, Nov 29, 2026</a> —
+false stuck / "switch not connected or damaged" messages that clear on
+Resume, plus a retraction from an unwarmed nozzle ·
+<a href="https://forum.bambulab.com/t/filament-track-switch-blocks-filament-loading/251732">FTS blocks loading, X2D</a> —
+filament stops with a clonk inside the switch; a first-gen AMS that will not
+load through the FTS but works without it ·
+<a href="https://forum.bambulab.com/t/h2c-printing-with-silk-metallic-filament/262826">Silk/metallic through the FTS, Nov 16, 2026</a> ·
+<a href="https://wiki.bambulab.com/en/general/manual/filament-track-switch">Bambu's FTS guide</a> —
+tube lengths, restricted filaments, outlet-stuck fixes.
+Acceptance cases for this route: the wizard must ask whether Resume clears
+the error before suggesting any disassembly, must run the AMS-generation
+control test before calling anything a clog, and must check filament type
+against Bambu's restricted list before blaming the tube path.</p>
+
+<h2>1. What the error blames — tick what you already checked</h2>
+<p>These are the causes the source cases named or chased. Tick any you have
+already checked and ruled out:</p>
+<label><input type="checkbox" class="tried" data-fix="resume"> Pressed Resume and the print continued (error cleared itself)</label>
+<label><input type="checkbox" class="tried" data-fix="clog"> A real clog — nozzle and extruder path physically checked clear</label>
+<label><input type="checkbox" class="tried" data-fix="tubelen"> PTFE lengths measured against Bambu's guide (AMS→switch ≤700&nbsp;mm, switch→buffer ≤115&nbsp;mm on X2D)</label>
+<label><input type="checkbox" class="tried" data-fix="outlettube"> Switch→buffer tube reconnected or replaced, locking tab fitted</label>
+<label><input type="checkbox" class="tried" data-fix="amsgen"> Same filament tested from an AMS 2 Pro / AMS HT <em>and</em> a first-gen AMS</label>
+<label><input type="checkbox" class="tried" data-fix="filtype"> Plain PLA tested through the same path (not silk, CF, glow, or metallic)</label>
+<label><input type="checkbox" class="tried" data-fix="nofts"> Same print run with the FTS removed entirely</label>
+<label><input type="checkbox" class="tried" data-fix="screws"> FTS-to-holder screws checked — lightly tightened with movement allowance, per Bambu's guide</label>
+<label><input type="checkbox" class="tried" data-fix="cables"> Every cable in the AMS→FTS chain reseated firmly; no first-gen cables mixed into a gen-2 chain</label>
+
+<h2>2. Your remaining checklist</h2>
+<p class="muted">Work through these in order. Checked causes above are struck out —
+never re-suggested. The first three are control tests: they tell you whether
+the error is lying before you touch a screwdriver.</p>
+<ol id="remaining">
+<li data-fix="resume"><strong>Does Resume clear it?</strong> In the Nov 29 H2C case, "can't pull filament out", "switch not connected or damaged", and stuck-filament messages all cleared on Resume and the 36-hour print continued. If Resume clears yours, the filament was never stuck — this is a false-positive route. Log how often it fires and at what print stage; that log is your evidence, and disassembly will not fix a sensor that lies.</li>
+<li data-fix="amsgen"><strong>AMS-generation control test:</strong> load the same filament, same nozzle, from an AMS 2 Pro and from a first-gen AMS. In the X2D source case the AMS Pro fed fine while two first-gen AMS units retracted repeatedly and reported "filament clogged" — and both worked without the FTS fitted. If gen-2 feeds and gen-1 doesn't, it is an FTS + first-gen AMS problem, not a clog. Do not order nozzle parts for it.</li>
+<li data-fix="cables"><strong>Cable-chain seating test:</strong> reseat every cable in the AMS→FTS chain until each is fully home, and check whether first-gen cables are mixed into a gen-2 chain. In the Nov 29 H2C case, reseating the AMS 2 Pro cables stopped most errors for the last 10 hours of a 36-hour print — the owner suspects the first cable into the switch was not pushed in all the way, so printer vibration caused temporary disconnections that read as "switch not connected or damaged." If reseating ends the errors, it was never the switch or the filament path. This test costs two minutes; run it before any disassembly.</li>
+<li data-fix="nofts"><strong>FTS-removal control test:</strong> run the same load or print with the FTS out of the path. One X2D owner disconnected the FTS cable mid-load and the filament passed immediately. If the path is clean without the switch and blocked with it, the switch — its routing logic, magnet, or inlet sensor — is the suspect, not your tubes.</li>
+<li data-fix="filtype"><strong>Filament-type check:</strong> Bambu's own guide says PLA-CF, PLA Glow, and PLA Silk are more sensitive to feed resistance and should not run through the switch; TPU and CF/GF engineering filaments are also listed as unsupported. Test plain PLA through the identical path. If plain PLA loads and silk doesn't, you have your answer — and note there is no bypass: an external spool requires removing the FTS entirely.</li>
+<li data-fix="tubelen"><strong>Tube lengths, measured not eyeballed:</strong> Bambu's guide caps AMS→switch at 700&nbsp;mm and switch→buffer at 115&nbsp;mm (X2D), and warns that a 4-in-1 adapter with only two AMS units adds resistance for nothing. Over-length or sharply bent tubes are the one resistance cause that is cheap to fix — shorten before you swap parts.</li>
+<li data-fix="outlettube"><strong>Stuck at the outlet specifically?</strong> Bambu's guide gives three fixes in order: reconnect the switch→buffer tube, fit the pneumatic-connector locking tab on the outlet, then replace that short tube. If filament stops at the outlet with a clonk, start here, not at the nozzle.</li>
+<li data-fix="screws"><strong>Mounting tension:</strong> Bambu's guide says to lightly tighten the switch-to-holder screws and leave movement allowance. One owner fixed load-blocking by loosening the frame screws a fraction while keeping the printed attachment tight. If your switch is cranked down hard, back the screws off a quarter-turn and retest the same load.</li>
+<li data-fix="clog"><strong>Retraction from an unwarmed nozzle?</strong> The Nov 29 case also caught the printer retracting from the right nozzle without warming it while the left was active — the owner called it a logic bug, and a power cycle recovered the print. No tube or sensor fix touches that. Record your firmware and Studio versions below and route it to the case file.</li>
+</ol>
+<p id="alldone" class="done" hidden>✓ You have checked everything on this list. That is useful feedback by itself — it means this route needs a new check, not the same list again.</p>
+
+<h2>3. Your error log</h2>
+<p class="muted">Record the exact message and what Resume did. A false error that
+clears on Resume, repeated across prints, is the pattern that separates a
+sensor/logic fault from a jam.</p>
+<label>Error message(s), as shown: <input type="text" id="codes" placeholder="e.g. filament stuck / switch not connected / feed resistance too high"></label>
+<label>Printer model: <input type="text" id="model" placeholder="e.g. H2C, X2D, H2D"></label>
+<label>AMS units connected (gen / count): <input type="text" id="ams" placeholder="e.g. 2× AMS 2 Pro + 1× first-gen AMS"></label>
+<label>Firmware / Bambu Studio version: <input type="text" id="versions" placeholder="e.g. Studio 2.5.3"></label>
+<label>What happened, in one or two sentences: <input type="text" id="symptoms" placeholder="e.g. stuck-filament error at hour 22 of 36, Resume cleared it, print finished"></label>
+
+<h2>4. Ticket case file — copy, paste, keep your own copy</h2>
+<p class="muted">Bambu's support loop is itself a complaint in the source cases. This
+file cannot force a human reply. It gives you a paste-ready record with
+everything you tried — including the control tests — so nothing gets
+re-suggested, and a copy you keep as your own confirmation trail.</p>
+<button id="build" type="button">Build my case file</button>
+<div id="casefile" hidden></div>
+
+<h2>5. Did this help?</h2>
+<p>This is the test the idea lives or dies on: did this page surface a check
+you had <em>not</em> already tried, or match what eventually fixed it? If every
+item above is already tried, the honest verdict is that this route adds
+nothing yet — and it should be cut or rebuilt, not sold.</p>
+<p class="muted">Limits, stated plainly: this page cannot repair a faulty switch,
+cannot change Bambu's filament restrictions, and cannot make support answer.
+If the control tests point at the switch itself — clean without it, blocked
+with it, on plain PLA at guide tube lengths — the honest answer is warranty
+or removal, and this route can only document that and hand you the case file.</p>
+
+<script>
+const tried = document.querySelectorAll('.tried');
+const remaining = document.getElementById('remaining');
+const alldone = document.getElementById('alldone');
+function update(){
+  let left = 0;
+  document.querySelectorAll('#remaining li').forEach(li => {
+    const fix = li.dataset.fix;
+    const box = document.querySelector('.tried[data-fix="'+fix+'"]');
+    const done = box && box.checked;
+    li.classList.toggle('eliminated', !!done);
+    if(!done) left++;
+  });
+  alldone.hidden = left !== 0;
+}
+tried.forEach(box => box.addEventListener('change', update));
+update();
+
+document.getElementById('build').addEventListener('click', () => {
+  const val = id => document.getElementById(id).value.trim();
+  const checked = [...document.querySelectorAll('.tried:checked')].map(b => b.parentElement.textContent.trim());
+  const unchecked = [...document.querySelectorAll('#remaining li:not(.eliminated)')].map(li => li.textContent.trim());
+  const out = [
+    'PrintDoc ticket case file — Filament Track Switch',
+    'Printer: ' + (val('model') || '(not given)'),
+    'AMS units: ' + (val('ams') || '(not given)'),
+    'Firmware / Studio: ' + (val('versions') || '(not given)'),
+    'Error message(s): ' + (val('codes') || '(not given)'),
+    'Symptoms: ' + (val('symptoms') || '(not given)'),
+    '',
+    'Already tried / ruled out:',
+    checked.length ? checked.map(c => '- ' + c).join('\n') : '- (none ticked)',
+    '',
+    'Still to check (from the wizard):',
+    unchecked.length ? unchecked.map(c => '- ' + c).join('\n') : '- (everything on the list checked)',
+    '',
+    'Note: this case file was built from the checks above. Please confirm receipt of this ticket and advise next steps.'
+  ].join('\n');
+  const el = document.getElementById('casefile');
+  el.textContent = out;
+  el.hidden = false;
+});
+</script>
+</body>
+</html>
